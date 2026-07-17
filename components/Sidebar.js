@@ -25,12 +25,13 @@ export default function Sidebar() {
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
         const nearest = sections
-          .map((section) => ({
-            id: section.id,
-            distance: Math.abs(section.getBoundingClientRect().top),
-            top: section.getBoundingClientRect().top,
-          }))
-          .filter((entry) => entry.top <= window.innerHeight * 0.5)
+          .map((section) => {
+            const rect = section.getBoundingClientRect();
+            return {
+              id: section.id,
+              distance: Math.abs(rect.top - window.innerHeight * 0.25),
+            };
+          })
           .sort((a, b) => a.distance - b.distance)[0];
 
         if (nearest) {
