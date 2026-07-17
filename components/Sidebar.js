@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Home, User, Code2, Briefcase, GraduationCap, Mail } from "lucide-react";
 
@@ -15,6 +15,42 @@ const NAV_ITEMS = [
 
 export default function Sidebar() {
   const [active, setActive] = useState("home");
+
+  useEffect(() => {
+    const sections = NAV_ITEMS.map(({ id }) => document.getElementById(id)).filter(Boolean);
+    if (!sections.length) return undefined;
+
+    let frame = 0;
+    const updateActive = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        const nearest = sections
+          .map((section) => ({
+            id: section.id,
+            distance: Math.abs(section.getBoundingClientRect().top),
+            top: section.getBoundingClientRect().top,
+          }))
+          .filter((entry) => entry.top <= window.innerHeight * 0.5)
+          .sort((a, b) => a.distance - b.distance)[0];
+
+        if (nearest) {
+          setActive(nearest.id);
+        }
+
+        frame = 0;
+      });
+    };
+
+    updateActive();
+    window.addEventListener("scroll", updateActive, { passive: true });
+    window.addEventListener("resize", updateActive);
+
+    return () => {
+      window.removeEventListener("scroll", updateActive);
+      window.removeEventListener("resize", updateActive);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
   return (
     <motion.nav
